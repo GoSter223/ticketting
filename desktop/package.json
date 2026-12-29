@@ -1,0 +1,63 @@
+{
+  "name": "it-support-ticketing-desktop",
+  "version": "1.0.0",
+  "description": "Aplikasi Desktop Ticketting",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "generate-icons": "node scripts/generate-icons.js",
+    "build:installer": "electron-builder --win nsis",
+    "build:win": "electron-builder --win nsis portable"
+  },
+  "author": "IT Support",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "id.company.it.ticketing.desktop",
+    "productName": "Ticketting",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/app-icon.ico",
+      "assets/app-icon.png",
+      "assets/notif-sound.wav",
+      "scripts/ico-builder.js",
+      "scripts/create-shortcut.ps1",
+      "scripts/update-shortcut-icon.ps1"
+    ],
+    "asarUnpack": [
+      "assets/**/*",
+      "scripts/*.ps1"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/app-icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ticketting",
+      "installerIcon": "assets/app-icon.ico",
+      "uninstallerIcon": "assets/app-icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Ticketting-Setup-${version}.${ext}"
+    }
+  }
+}

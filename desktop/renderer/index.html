@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticketting</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-ambient" aria-hidden="true">
+    <span class="ambient-orb orb-1"></span>
+    <span class="ambient-orb orb-2"></span>
+    <span class="ambient-orb orb-3"></span>
+    <span class="ambient-orb orb-4"></span>
+  </div>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <div class="app-logo-wrap" title="Ticketting">
+          <img src="../assets/app-icon.png" alt="Ticketting" id="baseIconImg">
+          <span class="header-badge-circle" id="headerBadge">0</span>
+        </div>
+        <div>
+          <div class="header-title">Ticketting</div>
+          <div class="header-sub">
+            <span class="conn-dot" id="connDot"></span>
+            <span id="connText">Menghubungkan ke server CI4...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn" id="btnRefresh" title="Muat ulang data sekarang">Muat Ulang</button>
+        <button class="btn" id="btnOpenWeb" title="Buka portal web user di browser">Portal Web</button>
+        <button class="btn" id="btnExport" title="Export laporan ke Microsoft Excel (.xlsx)">Export Excel</button>
+        <button class="btn btn-red-outline" id="btnBulkDeleteModal" title="Hapus antrian aktif berdasarkan status">Hapus Antrian</button>
+        <button class="btn btn-blue" id="btnSettings">Pengaturan</button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace full-view" id="workspaceRoot">
+      <!-- SIDEBAR (Hanya 5 Menu Utama) -->
+      <aside class="sidebar">
+        <div class="nav-section-title">Navigasi</div>
+        <nav class="nav-menu" id="mainNavMenu">
+          <button class="nav-btn active" data-view="dashboard">
+            <span class="nav-btn-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+              <span>Dashboard</span>
+            </span>
+          </button>
+
+          <button class="nav-btn" data-view="it_problem">
+            <span class="nav-btn-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+              </svg>
+              <span>IT Problem</span>
+            </span>
+            <span class="count-pill blue" id="pillItActive">0</span>
+          </button>
+
+          <button class="nav-btn" data-view="request_program">
+            <span class="nav-btn-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              <span>Request Program</span>
+            </span>
+            <span class="count-pill blue" id="pillProgActive">0</span>
+          </button>
+
+          <button class="nav-btn" data-view="history_it">
+            <span class="nav-btn-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15 15"></polyline>
+              </svg>
+              <span>Histori IT Problem</span>
+            </span>
+            <span class="count-pill" id="pillHistoryIt">0</span>
+          </button>
+
+          <button class="nav-btn" data-view="history_program">
+            <span class="nav-btn-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18"></path>
+                <path d="M3 12h18"></path>
+                <path d="M3 18h18"></path>
+              </svg>
+              <span>Histori Request Program</span>
+            </span>
+            <span class="count-pill" id="pillHistoryProg">0</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 1: DASHBOARD (FULL WIDTH)                                  -->
+      <!-- =============================================================== -->
+      <main class="full-col" id="dashboardView">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Dashboard Ticketting</h1>
+            <div class="page-sub" id="dashSyncInfo">Memuat ringkasan data real-time dari server...</div>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn btn-blue" id="dashGoIt">Buka IT Problem</button>
+            <button type="button" class="btn" id="dashGoProg">Buka Request Program</button>
+          </div>
+        </div>
+
+        <div class="dash-section-label">Ringkasan IT Problem</div>
+        <div class="dash-kpi-grid">
+          <button type="button" class="dash-kpi-card kpi-blue" data-jump-view="it_problem" data-jump-status="pending">
+            <div class="dash-kpi-label">Waiting</div>
+            <div class="dash-kpi-val val-blue" id="dashItPending">0</div>
+          </button>
+          <button type="button" class="dash-kpi-card kpi-amber" data-jump-view="it_problem" data-jump-status="in_progress">
+            <div class="dash-kpi-label">On Repair</div>
+            <div class="dash-kpi-val val-amber" id="dashItProgress">0</div>
+          </button>
+          <button type="button" class="dash-kpi-card kpi-purple" data-jump-view="it_problem" data-jump-status="waiting_sparepart">
+            <div class="dash-kpi-label">Waiting Sparepart</div>
+            <div class="dash-kpi-val val-purple" id="dashItSparepart">0</div>
+          </button>
+          <button type="button" class="dash-kpi-card kpi-green" data-jump-view="history_it" data-jump-status="completed">
+            <div class="dash-kpi-label">OK (Selesai)</div>
+            <div class="dash-kpi-val val-green" id="dashItDoneToday">0</div>
+            <div class="dash-kpi-sub" id="dashItDoneTotalSub">Hari ini • Total 0</div>
+          </button>
+          <button type="button" class="dash-kpi-card kpi-slate" data-jump-view="history_it" data-jump-status="">
+            <div class="dash-kpi-label">Rata-rata Penanganan</div>
+            <div class="dash-kpi-val val-slate" id="dashItAvgMin">0 mnt</div>
+            <div class="dash-kpi-sub" id="dashItTotalAllSub">Total 0 tiket</div>
+          </button>
+        </div>
+
+        <div class="dash-section-label" style="margin-top:18px;">Ringkasan Request Program</div>
+        <div class="dash-kpi-grid">
+          <button type="button" class="dash-kpi-card kpi-blue" data-jump-view="request_program" data-jump-status="waiting">
+            <div class="dash-kpi-label">Waiting</div>
+            <div class="dash-kpi-val val-blue" id="dashProgWaiting">0</div>
+          </button>
+          <button type="button" class="dash-kpi-card kpi-amber" data-jump-view="request_program" data-jump-status="in_progress">
+            <div class="dash-kpi-label">In Progress</div>
+            <div class="dash-kpi-val val-amber" id="dashProgProgress">0</div>
+          </button>
+          <button type="button" class="dash-kpi-card kpi-purple" data-jump-view="request_program" data-jump-status="delay">
+            <div class="dash-kpi-label">Delay</div>
+            <div class="dash-kpi-val val-purple" id="dashProgDelay">0</div>
+          </button>
+          <button type="button" class="dash-kpi-card kpi-red" data-jump-view="request_program" data-jump-status="declined">
+            <div class="dash-kpi-label">Declined</div>
+            <div class="dash-kpi-val val-red" id="dashProgDeclined">0</div>
+          </button>
+          <button type="button" class="dash-kpi-card kpi-green" data-jump-view="history_program" data-jump-status="completed">
+            <div class="dash-kpi-label">OK (Selesai)</div>
+            <div class="dash-kpi-val val-green" id="dashProgDoneToday">0</div>
+            <div class="dash-kpi-sub" id="dashProgDoneTotalSub">Hari ini • Total 0</div>
+          </button>
+        </div>
+
+        <div class="dash-section-label" style="margin-top:18px;">Analisis IT Problem (Top 5)</div>
+        <div class="dash-analytics-grid">
+          <div class="section-card dash-panel-card">
+            <div class="section-title">
+              <span>Departemen Terbanyak</span>
+              <button type="button" class="btn btn-sm" data-open-analytics="departments">Lihat Semua</button>
+            </div>
+            <div class="dash-rank-list" id="dashTopDeptList">
+              <div class="dash-empty">Memuat data...</div>
+            </div>
+          </div>
+
+          <div class="section-card dash-panel-card">
+            <div class="section-title">
+              <span>User Terbanyak</span>
+              <button type="button" class="btn btn-sm" data-open-analytics="users">Lihat Semua</button>
+            </div>
+            <div class="dash-rank-list" id="dashTopUserList">
+              <div class="dash-empty">Memuat data...</div>
+            </div>
+          </div>
+
+          <div class="section-card dash-panel-card">
+            <div class="section-title">
+              <span>Permasalahan Terlama</span>
+              <button type="button" class="btn btn-sm" data-open-analytics="longest">Lihat Semua</button>
+            </div>
+            <div class="dash-rank-list" id="dashTopLongestList">
+              <div class="dash-empty">Memuat data...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-panels">
+          <div class="section-card dash-panel-card">
+            <div class="section-title">
+              <span>Antrian IT Problem Aktif</span>
+              <button type="button" class="btn btn-sm" data-jump-view="it_problem" data-jump-status="active">Lihat Semua</button>
+            </div>
+            <div class="dash-queue-list" id="dashItQueueList">
+              <div class="dash-empty">Memuat antrian IT Problem...</div>
+            </div>
+          </div>
+
+          <div class="section-card dash-panel-card">
+            <div class="section-title">
+              <span>Antrian Request Program Aktif</span>
+              <button type="button" class="btn btn-sm" data-jump-view="request_program" data-jump-status="not_completed">Lihat Semua</button>
+            </div>
+            <div class="dash-queue-list" id="dashProgQueueList">
+              <div class="dash-empty">Memuat antrian Request Program...</div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 2 & 3: IT PROBLEM / REQUEST PROGRAM (SPLIT 2-PANE)         -->
+      <!-- =============================================================== -->
+      <section class="list-col" id="splitListCol" style="display:none;">
+        <!-- Toolbar IT Problem (Non-OK Only + Status Filters) -->
+        <div class="list-toolbar" id="ticketToolbar">
+          <input type="search" id="searchInput" class="search-input"
+                 placeholder="Cari no antrian, nama, departemen, keluhan...">
+          <div class="status-filter-chips" id="ticketStatusFilter">
+            <button type="button" class="filter-chip active" data-it-status="active">
+              Semua <span class="chip-count" id="chipItAll">0</span>
+            </button>
+            <button type="button" class="filter-chip chip-blue" data-it-status="pending">
+              Waiting <span class="chip-count" id="chipItWaiting">0</span>
+            </button>
+            <button type="button" class="filter-chip chip-amber" data-it-status="in_progress">
+              On Repair <span class="chip-count" id="chipItRepair">0</span>
+            </button>
+            <button type="button" class="filter-chip chip-purple" data-it-status="waiting_sparepart">
+              Waiting Sparepart <span class="chip-count" id="chipItSparepart">0</span>
+            </button>
+          </div>
+          <div class="filter-row">
+            <select id="filterPriority" class="select-input">
+              <option value="">Semua Urgensi</option>
+              <option value="critical">Urgent</option>
+              <option value="normal">Tidak Urgent</option>
+            </select>
+            <select id="filterCategory" class="select-input">
+              <option value="">Semua Kategori</option>
+              <option value="Jaringan / Sinyal Lag">Jaringan / Sinyal Lag</option>
+              <option value="Program / Aplikasi Tidak Berjalan">Program Tidak Berjalan</option>
+              <option value="Hardware / PC / Laptop">Hardware / PC / Laptop</option>
+              <option value="Printer / Barcode Scanner">Printer / Scanner</option>
+              <option value="Email / Akun / Login">Email / Akun / Login</option>
+              <option value="Server / ERP / Database">Server / ERP / Database</option>
+              <option value="CCTV / Absensi / Perangkat Pabrik">CCTV / Absensi</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Toolbar Request Program (Non-OK Only + Status Filters) -->
+        <div class="list-toolbar" id="programToolbar" style="display:none;">
+          <input type="search" id="programSearchInput" class="search-input"
+                 placeholder="Cari no antrian, nama program, user, departemen...">
+          <div class="status-filter-chips" id="programStatusFilter">
+            <button type="button" class="filter-chip active" data-prog-status="not_completed">
+              Semua <span class="chip-count" id="chipProgAll">0</span>
+            </button>
+            <button type="button" class="filter-chip chip-blue" data-prog-status="waiting">
+              Waiting <span class="chip-count" id="chipProgWaiting">0</span>
+            </button>
+            <button type="button" class="filter-chip chip-amber" data-prog-status="in_progress">
+              In Progress <span class="chip-count" id="chipProgProgress">0</span>
+            </button>
+            <button type="button" class="filter-chip chip-purple" data-prog-status="delay">
+              Delay <span class="chip-count" id="chipProgDelay">0</span>
+            </button>
+            <button type="button" class="filter-chip chip-red" data-prog-status="declined">
+              Declined <span class="chip-count" id="chipProgDeclined">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ticket-list" id="ticketList">
+          <div style="text-align:center; padding:32px 16px; color:var(--text-muted); font-size:0.86rem;">
+            Memuat antrian tiket...
+          </div>
+        </div>
+      </section>
+
+      <main class="detail-col" id="detailPane" style="display:none;">
+        <div class="empty-detail">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="18" x2="12" y2="21"></line>
+          </svg>
+          <div style="font-size:1rem; font-weight:700; color:var(--text);">Pilih Tiket Antrian</div>
+        </div>
+      </main>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 4: HISTORI IT PROBLEM (FULL TABLE + HEADER FILTERS)        -->
+      <!-- =============================================================== -->
+      <main class="full-col history-view" id="historyItView" style="display:none;">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Histori IT Problem</h1>
+            <div class="page-sub" id="histItCountInfo"></div>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn" id="btnResetHistItFilter">Reset Filter</button>
+            <button type="button" class="btn btn-blue" id="btnExportHistIt">Export Excel IT</button>
+          </div>
+        </div>
+
+        <div class="history-table-wrap">
+          <table class="history-table" id="historyItTable">
+            <thead>
+              <tr class="table-head-row">
+                <th class="sortable" data-it-sort="queue_number" style="width:125px;">Antrian / Kode <span class="sort-ind"></span></th>
+                <th class="sortable" data-it-sort="created_at" style="width:130px;">Tanggal <span class="sort-ind"></span></th>
+                <th class="sortable" data-it-sort="reporter_name" style="width:130px;">Pelapor <span class="sort-ind"></span></th>
+                <th class="sortable" data-it-sort="department" style="width:135px;">Departemen <span class="sort-ind"></span></th>
+                <th class="sortable" data-it-sort="category" style="width:165px;">Kategori <span class="sort-ind"></span></th>
+                <th class="sortable" data-it-sort="subject" style="min-width:220px;">Permasalahan <span class="sort-ind"></span></th>
+                <th class="sortable" data-it-sort="priority" style="width:110px;">Urgensi <span class="sort-ind"></span></th>
+                <th class="sortable" data-it-sort="status" style="width:140px;">Status <span class="sort-ind"></span></th>
+                <th class="sortable" data-it-sort="handled_by" style="width:125px;">Teknisi IT <span class="sort-ind"></span></th>
+                <th class="sortable" data-it-sort="downtime_repair_seconds" style="width:125px;">Downtime Repair <span class="sort-ind"></span></th>
+                <th class="sortable" data-it-sort="downtime_sparepart_seconds" style="width:140px;">Downtime Sparepart <span class="sort-ind"></span></th>
+                <th style="width:82px; text-align:center;">Aksi</th>
+              </tr>
+              <tr class="table-filter-row">
+                <th><input type="text" class="th-filter-input" id="histItFilterCode" placeholder="Cari kode..."></th>
+                <th><input type="date" class="th-filter-input" id="histItFilterDate"></th>
+                <th><input type="text" class="th-filter-input" id="histItFilterReporter" placeholder="Pelapor..."></th>
+                <th>
+                  <select class="th-filter-select" id="histItFilterDept">
+                    <option value="">Semua Dept</option>
+                  </select>
+                </th>
+                <th>
+                  <select class="th-filter-select" id="histItFilterCategory">
+                    <option value="">Semua Kategori</option>
+                    <option value="Jaringan / Sinyal Lag">Jaringan / Sinyal Lag</option>
+                    <option value="Program / Aplikasi Tidak Berjalan">Program Tidak Berjalan</option>
+                    <option value="Hardware / PC / Laptop">Hardware / PC / Laptop</option>
+                    <option value="Printer / Barcode Scanner">Printer / Scanner</option>
+                    <option value="Email / Akun / Login">Email / Akun / Login</option>
+                    <option value="Server / ERP / Database">Server / ERP / Database</option>
+                    <option value="CCTV / Absensi / Perangkat Pabrik">CCTV / Absensi</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </th>
+                <th><input type="text" class="th-filter-input" id="histItFilterProblem" placeholder="Cari keluhan / solusi..."></th>
+                <th>
+                  <select class="th-filter-select" id="histItFilterPriority">
+                    <option value="">Semua</option>
+                    <option value="critical">Urgent</option>
+                    <option value="high">Tinggi</option>
+                    <option value="normal">Tidak Urgent</option>
+                    <option value="low">Rendah</option>
+                  </select>
+                </th>
+                <th>
+                  <select class="th-filter-select" id="histItFilterStatus">
+                    <option value="">Semua Status</option>
+                    <option value="pending">Waiting</option>
+                    <option value="in_progress">On Repair</option>
+                    <option value="waiting_sparepart">Waiting Sparepart</option>
+                    <option value="completed">OK (Selesai)</option>
+                    <option value="cancelled">Dibatalkan</option>
+                  </select>
+                </th>
+                <th><input type="text" class="th-filter-input" id="histItFilterTech" placeholder="Teknisi..."></th>
+                <th><input type="text" class="th-filter-input" id="histItFilterDowntimeRepair" placeholder="Repair..."></th>
+                <th><input type="text" class="th-filter-input" id="histItFilterDowntimeSparepart" placeholder="Sparepart..."></th>
+                <th style="text-align:center;">
+                  <button type="button" class="th-clear-btn" id="btnThResetIt" title="Bersihkan semua filter">&times;</button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="historyItTbody">
+              <tr><td colspan="12" class="table-empty-cell">Memuat histori IT Problem...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 5: HISTORI REQUEST PROGRAM (FULL TABLE + HEADER FILTERS)   -->
+      <!-- =============================================================== -->
+      <main class="full-col history-view" id="historyProgramView" style="display:none;">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Histori Request Program</h1>
+            <div class="page-sub" id="histProgCountInfo"></div>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn" id="btnResetHistProgFilter">Reset Filter</button>
+            <button type="button" class="btn btn-blue" id="btnExportHistProg">Export Excel Request</button>
+          </div>
+        </div>
+
+        <div class="history-table-wrap">
+          <table class="history-table" id="historyProgramTable">
+            <thead>
+              <tr class="table-head-row">
+                <th class="sortable" data-prog-sort="queue_number" style="width:130px;">Antrian / Kode <span class="sort-ind"></span></th>
+                <th class="sortable" data-prog-sort="created_at" style="width:130px;">Tanggal <span class="sort-ind"></span></th>
+                <th class="sortable" data-prog-sort="reporter_name" style="width:135px;">User Pemohon <span class="sort-ind"></span></th>
+                <th class="sortable" data-prog-sort="department" style="width:135px;">Departement <span class="sort-ind"></span></th>
+                <th class="sortable" data-prog-sort="program_name" style="min-width:190px;">Nama Program <span class="sort-ind"></span></th>
+                <th class="sortable" data-prog-sort="program_purpose" style="min-width:210px;">Tujuan Program <span class="sort-ind"></span></th>
+                <th class="sortable" data-prog-sort="status" style="width:125px;">Status <span class="sort-ind"></span></th>
+                <th class="sortable" data-prog-sort="handled_by" style="width:130px;">PIC IT <span class="sort-ind"></span></th>
+                <th style="width:105px;">Flowchart</th>
+                <th style="width:82px; text-align:center;">Aksi</th>
+              </tr>
+              <tr class="table-filter-row">
+                <th><input type="text" class="th-filter-input" id="histProgFilterCode" placeholder="Cari P- / REQ..."></th>
+                <th><input type="date" class="th-filter-input" id="histProgFilterDate"></th>
+                <th><input type="text" class="th-filter-input" id="histProgFilterUser" placeholder="User..."></th>
+                <th>
+                  <select class="th-filter-select" id="histProgFilterDept">
+                    <option value="">Semua Dept</option>
+                  </select>
+                </th>
+                <th><input type="text" class="th-filter-input" id="histProgFilterName" placeholder="Nama program..."></th>
+                <th><input type="text" class="th-filter-input" id="histProgFilterPurpose" placeholder="Tujuan / detail..."></th>
+                <th>
+                  <select class="th-filter-select" id="histProgFilterStatus">
+                    <option value="">Semua Status</option>
+                    <option value="waiting">Waiting</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="delay">Delay</option>
+                    <option value="declined">Declined</option>
+                    <option value="completed">OK (Selesai)</option>
+                  </select>
+                </th>
+                <th><input type="text" class="th-filter-input" id="histProgFilterPic" placeholder="PIC IT..."></th>
+                <th>
+                  <select class="th-filter-select" id="histProgFilterFlowchart">
+                    <option value="">Semua</option>
+                    <option value="yes">Ada</option>
+                    <option value="no">Tidak Ada</option>
+                  </select>
+                </th>
+                <th style="text-align:center;">
+                  <button type="button" class="th-clear-btn" id="btnThResetProg" title="Bersihkan semua filter">&times;</button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="historyProgramTbody">
+              <tr><td colspan="10" class="table-empty-cell">Memuat histori Request Program...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 6: ANALISIS LENGKAP IT PROBLEM (DEPARTEMEN / USER / LAMA)  -->
+      <!-- =============================================================== -->
+      <main class="full-col history-view" id="analyticsView" style="display:none;">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="analyticsPageTitle">Analisis Permasalahan IT</h1>
+            <div class="page-sub" id="analyticsCountInfo"></div>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn" id="btnBackFromAnalytics">&larr; Kembali ke Dashboard</button>
+          </div>
+        </div>
+
+        <div class="analytics-toolbar">
+          <div class="analytics-tabs" id="analyticsTabs">
+            <button type="button" class="analytics-tab active" data-analytics-tab="departments">
+              Departemen Terbanyak <span class="chip-count" id="tabCountDepts">0</span>
+            </button>
+            <button type="button" class="analytics-tab" data-analytics-tab="users">
+              User Terbanyak <span class="chip-count" id="tabCountUsers">0</span>
+            </button>
+            <button type="button" class="analytics-tab" data-analytics-tab="longest">
+              Permasalahan Terlama <span class="chip-count" id="tabCountLongest">0</span>
+            </button>
+          </div>
+          <div class="analytics-controls">
+            <input type="search" id="analyticsSearchInput" class="search-input" placeholder="Cari data...">
+            <select id="analyticsStatusFilter" class="select-input" style="display:none; width:165px;">
+              <option value="">Semua Status</option>
+              <option value="completed">OK (Selesai)</option>
+              <option value="in_progress">On Repair</option>
+              <option value="waiting_sparepart">Waiting Sparepart</option>
+              <option value="pending">Waiting</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="history-table-wrap">
+          <table class="history-table" id="analyticsTable">
+            <thead id="analyticsThead"></thead>
+            <tbody id="analyticsTbody">
+              <tr><td class="table-empty-cell">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL HISTORI (IT PROBLEM / REQUEST PROGRAM) -->
+  <div class="modal-backdrop" id="historyDetailModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2 id="historyDetailTitle">Detail Histori</h2>
+        <button class="btn btn-ghost" id="btnCloseHistoryDetail">&times;</button>
+      </div>
+      <div class="modal-body" id="historyDetailBody" style="user-select:text;"></div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-blue" id="btnHandleFromHistory" style="display:none;">Tangani Sekarang</button>
+          <button type="button" class="btn" id="btnCancelHistoryDetail">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HAPUS ANTRIAN BERDASARKAN STATUS -->
+  <div class="modal-backdrop" id="deleteModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Hapus Antrian Berdasarkan Status</h2>
+        <button class="btn btn-ghost" id="btnCloseDeleteModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="delete-option-list">
+          <div class="delete-option-item">
+            <div>
+              <div class="delete-option-title">Waiting</div>
+              <div class="delete-option-sub"><strong id="delCountPending">0</strong> tiket</div>
+            </div>
+            <button type="button" class="btn btn-red-outline" data-bulk-delete="pending">Hapus</button>
+          </div>
+
+          <div class="delete-option-item">
+            <div>
+              <div class="delete-option-title">On Repair</div>
+              <div class="delete-option-sub"><strong id="delCountProgress">0</strong> tiket</div>
+            </div>
+            <button type="button" class="btn btn-red-outline" data-bulk-delete="in_progress">Hapus</button>
+          </div>
+
+          <div class="delete-option-item">
+            <div>
+              <div class="delete-option-title">Waiting Sparepart</div>
+              <div class="delete-option-sub"><strong id="delCountSparepart">0</strong> tiket</div>
+            </div>
+            <button type="button" class="btn btn-red-outline" data-bulk-delete="waiting_sparepart">Hapus</button>
+          </div>
+
+          <div class="delete-option-item danger-zone">
+            <div>
+              <div class="delete-option-title" style="color:var(--red);">Semua Aktif</div>
+              <div class="delete-option-sub"><strong id="delCountActive">0</strong> tiket</div>
+            </div>
+            <button type="button" class="btn btn-red" data-bulk-delete="active">Hapus Semua</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn" id="btnCancelDeleteModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Pengaturan</h2>
+        <button class="btn btn-ghost" id="btnCloseSettings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="cfgServerUrl">URL Server</label>
+          <input type="text" id="cfgServerUrl" class="text-input">
+        </div>
+        <div class="form-field">
+          <label for="cfgApiKey">API Key</label>
+          <input type="text" id="cfgApiKey" class="text-input">
+        </div>
+        <div class="form-field">
+          <label for="cfgTechName">Nama Teknisi IT</label>
+          <input type="text" id="cfgTechName" class="text-input">
+        </div>
+        <div class="filter-row">
+          <div class="form-field">
+            <label for="cfgPollInterval">Interval Polling (detik)</label>
+            <input type="number" id="cfgPollInterval" class="text-input" min="2" max="60" value="3">
+          </div>
+          <div class="form-field">
+            <label for="cfgBadgeMode">Mode Badge</label>
+            <select id="cfgBadgeMode" class="select-input">
+              <option value="active">Semua Aktif</option>
+              <option value="pending">Hanya Waiting</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfgAutoStartup">
+          Jalankan otomatis saat Windows menyala
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfgSound">
+          Suara notifikasi antrian baru
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfgKeepTaskbar">
+          Minimize ke Taskbar saat ditutup (X)
+        </label>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; padding-top:12px; border-top:1px solid rgba(148,163,184,0.16);">
+          <button type="button" class="btn" id="btnTestConn">Test Koneksi Server</button>
+          <button type="button" class="btn" id="btnTestNotif">Test Notifikasi &amp; Suara</button>
+          <button type="button" class="btn" id="btnCreateShortcut">Buat Shortcut Desktop</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:0.75rem; color:var(--text-muted);" id="settingsStatus"></span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" id="btnCancelSettings">Batal</button>
+          <button type="button" class="btn btn-blue" id="btnSaveSettings">Simpan Pengaturan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
